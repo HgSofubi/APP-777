@@ -1,0 +1,31 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="96" fill="#15130F"/>
+  <rect x="40" y="150" width="432" height="212" rx="16" fill="#211E18" stroke="#3A352C" stroke-width="4"/>
+  <!-- sprocket holes top -->
+  <g fill="#15130F">
+    <circle cx="76" cy="150" r="12"/>
+    <circle cx="140" cy="150" r="12"/>
+    <circle cx="204" cy="150" r="12"/>
+    <circle cx="268" cy="150" r="12"/>
+    <circle cx="332" cy="150" r="12"/>
+    <circle cx="396" cy="150" r="12"/>
+    <circle cx="460" cy="150" r="12"/>
+  </g>
+  <!-- sprocket holes bottom -->
+  <g fill="#15130F">
+    <circle cx="76" cy="362" r="12"/>
+    <circle cx="140" cy="362" r="12"/>
+    <circle cx="204" cy="362" r="12"/>
+    <circle cx="268" cy="362" r="12"/>
+    <circle cx="332" cy="362" r="12"/>
+    <circle cx="396" cy="362" r="12"/>
+    <circle cx="460" cy="362" r="12"/>
+  </g>
+  <!-- play / pivot arm representing "today" highlight -->
+  <rect x="76" y="186" width="140" height="140" rx="10" fill="#2A261F" stroke="#FF6B47" stroke-width="5"/>
+  <circle cx="146" cy="256" r="14" fill="#FF6B47"/>
+  <rect x="240" y="196" width="232" height="22" rx="6" fill="#5FC9B8"/>
+  <rect x="240" y="236" width="180" height="22" rx="6" fill="#3A352C"/>
+  <rect x="240" y="276" width="200" height="22" rx="6" fill="#F2C14E"/>
+  <rect x="240" y="316" width="150" height="14" rx="6" fill="#3A352C"/>
+</svg>
