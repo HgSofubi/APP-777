@@ -1006,13 +1006,23 @@ function AlertBanner({ message, onClose }) {
   );
 }
 
-function DataFooter({ onExport, onImport }) {
+function DataFooter({ onExport, onImport, sizeKB, sizeWarn }) {
   const fileRef = useRef(null);
   return (
-    <div>
-      <div className="data-footer">
-        <button className="btn btn--ghost" onClick={onExport}><Download size={14} /> Exportar datos</button>
-        <button className="btn btn--ghost" onClick={() => fileRef.current && fileRef.current.click()}><Upload size={14} /> Importar datos</button>
+    <div style={{ marginTop: 32, borderTop: '1px solid var(--line)', paddingTop: 20 }}>
+      <div className="section-title">Mis datos</div>
+      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <p style={{ fontSize: '0.85rem', color: 'var(--ink-dim)', margin: 0 }}>
+          Toda tu Bitácora — horarios, hábitos, pendientes, metas, finanzas, frases y recordatorios — se guarda aquí en este dispositivo. Exporta para hacer un respaldo o para instalarlo en otro dispositivo.
+        </p>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button className="btn" onClick={onExport} style={{ flex: 1, justifyContent: 'center' }}>
+            <Download size={15} /> Exportar toda la Bitácora
+          </button>
+          <button className="btn btn--ghost" onClick={() => fileRef.current && fileRef.current.click()} style={{ flex: 1, justifyContent: 'center' }}>
+            <Upload size={15} /> Importar / Restaurar Bitácora
+          </button>
+        </div>
         <input
           ref={fileRef}
           type="file"
@@ -1023,8 +1033,11 @@ function DataFooter({ onExport, onImport }) {
             e.target.value = '';
           }}
         />
+        <div style={{ fontSize: '0.72rem', color: sizeWarn ? 'var(--accent-3)' : 'var(--ink-dim)', display: 'flex', alignItems: 'center', gap: 4 }}>
+          {sizeWarn && <AlertTriangle size={11} />}
+          Almacenamiento local: ~{sizeKB} KB{sizeWarn ? ' — considera exportar y limpiar datos antiguos.' : ''}
+        </div>
       </div>
-      <div className="footer-note">Exporta tu bitácora de vez en cuando como respaldo.</div>
     </div>
   );
 }
@@ -1252,11 +1265,18 @@ function SemanaTab({ data, actions }) {
               <div className="day-card__title">{DAY_LABELS[i]}</div>
             </div>
             {data.schedule[dayKey].map((b, idx) => (
-              <div className="block-row" key={idx}>
+              <div className="block-row" key={idx} style={{ borderLeft: `3px solid ${b.color || TYPE_COLORS[b.type] || TYPE_COLORS.rutina}`, paddingLeft: 8 }}>
                 <div className="block-row__times">
                   <input className="time-input" type="time" value={b.start} onChange={e => actions.updateBlock(dayKey, idx, { start: e.target.value })} />
                   <span style={{ color: 'var(--ink-dim)', fontSize: '0.8rem' }}>→</span>
                   <input className="time-input" type="time" value={b.end} onChange={e => actions.updateBlock(dayKey, idx, { end: e.target.value })} />
+                  <input
+                    type="color"
+                    value={b.color || TYPE_COLORS[b.type] || '#3A352C'}
+                    onChange={e => actions.updateBlock(dayKey, idx, { color: e.target.value })}
+                    title="Color del bloque"
+                    style={{ width: 28, height: 28, padding: 2, borderRadius: 6, border: '1px solid var(--line)', background: 'var(--surface-2)', cursor: 'pointer', flexShrink: 0 }}
+                  />
                   <button className="icon-btn" onClick={() => actions.deleteBlock(dayKey, idx)}><X size={16} /></button>
                 </div>
                 <div className="block-row__details">
@@ -1724,6 +1744,23 @@ function CourseRow({ c, actions }) {
   );
 }
 
+function AddGoalRow({ onAdd }) {
+  const [name, setName] = useState('');
+  const [target, setTarget] = useState('');
+  const submit = () => {
+    if (!name.trim() || !target) return;
+    onAdd({ name: name.trim(), target: Number(target), saved: 0 });
+    setName(''); setTarget('');
+  };
+  return (
+    <div className="add-row" style={{ flexWrap: 'wrap', marginTop: 4 }}>
+      <input className="text-input" placeholder="Nueva meta (ej. Viaje a Japón)…" value={name} onChange={e => setName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') submit(); }} />
+      <input className="num-input" type="number" placeholder="Monto objetivo" style={{ width: 140 }} value={target} onChange={e => setTarget(e.target.value)} />
+      <button className="btn" onClick={submit}><Plus size={14} /> Agregar meta</button>
+    </div>
+  );
+}
+
 function MetasTab({ data, actions }) {
   const grouped = groupBy(data.courses, 'group');
   const activeCourses = data.courses.filter(c => c.active);
@@ -1763,10 +1800,16 @@ function MetasTab({ data, actions }) {
           <div className="card goal-card" key={g.id}>
             <div className="goal-card__top">
               <div className="goal-card__name">{g.name}</div>
-              <div className="goal-card__amounts">${g.saved.toLocaleString('es-MX')} / ${g.target.toLocaleString('es-MX')} ({pct}%)</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div className="goal-card__amounts">${g.saved.toLocaleString('es-MX')} / ${g.target.toLocaleString('es-MX')} ({pct}%)</div>
+                <button className="icon-btn" onClick={() => actions.deleteGoal(g.id)} title="Eliminar meta"><Trash2 size={15} /></button>
+              </div>
             </div>
             <div className="progress-bar"><div className="progress-bar__fill" style={{ width: `${pct}%` }} /></div>
             <div className="goal-card__inputs">
+              <label>Nombre
+                <input className="text-input" style={{ width: 140 }} value={g.name} onChange={e => actions.updateGoal(g.id, { name: e.target.value })} />
+              </label>
               <label>Ahorrado
                 <input className="num-input" type="number" value={g.saved} onChange={e => actions.updateGoal(g.id, { saved: Number(e.target.value) })} />
               </label>
@@ -1777,6 +1820,7 @@ function MetasTab({ data, actions }) {
           </div>
         );
       })}
+      <AddGoalRow onAdd={actions.addGoal} />
 
       <div className="section-title">Finanzas del mes</div>
       <div className="card balance-card">
@@ -1918,6 +1962,28 @@ export default function App() {
     });
   }, [now, data]);
 
+  // schedule block notifier — fires a notification when each block of the day starts
+  useEffect(() => {
+    if (!data) return;
+    const hhmm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    const dIdx = jsDayToIndex(now.getDay());
+    const dayKey = DAYS[dIdx];
+    const blocks = data.schedule[dayKey] || [];
+    blocks.forEach((b, idx) => {
+      if (b.start !== hhmm) return;
+      const fireKey = `schedule_${dayKey}_${idx}_${todayKey(now)}_${hhmm}`;
+      if (firedAlarms[fireKey]) return;
+      setFiredAlarms(prev => ({ ...prev, [fireKey]: true }));
+      const body = `${b.start} – ${b.end}: ${b.label}`;
+      setAlert(body);
+      playBeep();
+      sendNotification('Bitácora — Hora de: ' + b.label, {
+        body: `${b.start} – ${b.end} · ${TYPE_LABELS[b.type] || b.type}`,
+        tag: `schedule-${dayKey}-${idx}`,
+      });
+    });
+  }, [now, data]);
+
   if (!data) {
     return (
       <div className="bitacora">
@@ -2032,6 +2098,12 @@ export default function App() {
   const updateGoal = (id, patch) => {
     setData(prev => ({ ...prev, goals: prev.goals.map(g => g.id === id ? { ...g, ...patch } : g) }));
   };
+  const addGoal = ({ name, target, saved }) => {
+    setData(prev => ({ ...prev, goals: [...prev.goals, { id: genId(), name, target, saved }] }));
+  };
+  const deleteGoal = (id) => {
+    setData(prev => ({ ...prev, goals: prev.goals.filter(g => g.id !== id) }));
+  };
   const setWeeklyIncome = (val) => {
     setData(prev => ({ ...prev, weeklyIncome: val }));
   };
@@ -2121,7 +2193,7 @@ export default function App() {
     setMood, setNote,
     toggleTask, updateTaskText, updateTaskCategory, updateTaskCourse, toggleTaskImportant, deleteTask, addTask,
     updateBlock, addBlock, deleteBlock, copySchedule,
-    updateGoal, setWeeklyIncome, updateCourse,
+    updateGoal, addGoal, deleteGoal, setWeeklyIncome, updateCourse,
     updateQuote, deleteQuote, addQuote,
     addAlarm, updateAlarm, deleteAlarm,
     addTransaction, deleteTransaction,
@@ -2148,11 +2220,7 @@ export default function App() {
         {tab === 'recordatorios' && <RecordatoriosTab data={data} actions={actions} />}
         {tab === 'metas' && <MetasTab data={data} actions={actions} />}
         {tab === 'frases' && <FrasesTab data={data} now={now} actions={actions} />}
-        <DataFooter onExport={handleExport} onImport={handleImport} />
-        <div className={`storage-note ${sizeWarn ? 'storage-note--warn' : ''}`}>
-          {sizeWarn && <AlertTriangle size={11} style={{ verticalAlign: 'middle', marginRight: 4 }} />}
-          Uso de almacenamiento: ~{sizeKB} KB{sizeWarn ? ' — considera exportar y limpiar datos antiguos.' : ''}
-        </div>
+        <DataFooter onExport={handleExport} onImport={handleImport} sizeKB={sizeKB} sizeWarn={sizeWarn} />
       </div>
     </div>
   );
